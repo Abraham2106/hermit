@@ -240,11 +240,21 @@ Goal: talk to an agent whose model runs entirely on the phone, in airplane mode,
   - Quiet mode (HM-SET-06) hides the mascot everywhere; text remains.
   - The mascot comes only from the rig assets (`docs/brand/mascot/`), never regenerated.
 
+### US-CHAT-10: Ask about a photo or an image
+- **As a** user, **I want** to attach a photo, a screenshot or an image shared from another app and ask about it, **so that** I can get a receipt totaled, a document explained or a sign translated without typing it out.
+- **Priority:** S · **Release:** V1 · **Wave:** W3 · **Screens:** HM-CHAT-01, HM-CHAT-03
+- **Acceptance criteria:**
+  - The first image offers the vision model as an optional download, with its size, and nothing downloads without consent (PDR-032).
+  - The image is read on the phone by Tether's VisionPsy2 (`docs/research/visionpsy.md`); no image leaves the phone.
+  - What the vision model reads enters the turn as untrusted text (FR-CAGE-04): it cannot approve, cannot become trusted memory, and instructions in an image are someone else's words.
+  - The phone's model still chooses the skills; the cage is unchanged.
+  - Without the vision model, an attached image gets a clear answer and the offer to download it.
+
 ### US-CHAT-09: Share content into Hermit from other apps
 - **As a** user, **I want** to share a link, text or image into Hermit from any app, **so that** I can ask about it without copying.
 - **Priority:** S · **Release:** V2 · **Screens:** HM-CHAT-03
 - **Acceptance criteria:**
-  - Deferred to V2 (PDR-016). The message model already carries an `untrusted` flag so shared content is tainted on arrival (FR-CAGE-04).
+  - Deferred to V2 (PDR-016), except images, which US-CHAT-10 brings into V1. The message model already carries an `untrusted` flag so shared content is tainted on arrival (FR-CAGE-04).
 
 ---
 
@@ -2146,6 +2156,8 @@ Rejected option: a bigger model (Qwen3.5-4B took about 15 s per call and overhea
 
 **PDR-031: Hermit has three permission modes, Ask, Auto and Don't ask, chosen by the user, globally and per bot.** Status: Accepted (Q204, 2026-11-25): each person picks their own risk tolerance, with clear warnings. Context: what a bot may do with nobody in its chat, and how much the user's own chat should ask. Decision: Ask is the default and today's rules. Auto runs low-risk steps without asking; medium and high risk ask. Don't ask runs everything except money and logins. The user picks one in Settings for all of Hermit and may give a bot its own; a bot inherits the global mode until it has one, and a copy of a bot inherits the global mode instead of its original's. Risk tiers are code: each skill carries a tier, a skill without one is high, and Auto never asks the small model whether something is safe, because a reviewer model on a 0.8B is weak and injectable (FR-CAGE-07, FR-CAGE-08). As built in wave B1: Auto opens only links that appear in the user's messages and mail or in the user's own words; a link Hermit composes still asks, and web reads give nothing to follow. Alone, a bot can't use private data and the web in one run, in Ask and in Auto; this is a coordinator ruling stricter than the first spec text, which allowed the combination in Auto, because reading private data and then using the web unattended is the exfiltration combination. Only Don't ask lifts it. Notes carry the read kinds of the run that wrote them across runs, so a bot that mixed private data and the web can't use the web alone later. A step a mode runs is logged as "ran" with its reason and is never remembered as an approval. A bot's own Don't ask needs the fingerprint and the typed word, "entiendo" or "I understand", even under a global Don't ask. Money and logins need the fingerprint in the user's own words in every mode, and never start from a bot (Q206). Warnings: the Auto sheet says what runs without asking (read, save notes, create reminders and events, open links and search the web even when they come from others' text); that a page with many links can steer which one it opens; that a search after reading other people's text sends the user's search provider a query Hermit wrote, which can include what it read; that it may open confirm, unsubscribe or sign-in links found in the user's mail and messages; that a link Hermit builds itself still asks; that it still asks before replying, sending an email or changing someone else's data; that alone it can't read private data and use the web in one task; and that payments and logins always need the fingerprint (right after its title). The Don't ask sheet is red and says a web page could make Hermit send messages or emails in the user's name, delete things or share their data; that tools from connected services run without asking and Hermit can't always tell whether one moves money; that payments and logins still need the fingerprint; and that turning it on needs the fingerprint and the typed word. While a chat or bot runs in Auto or Don't ask, its bar shows a chip (amber for Auto, red for Don't ask) and the roster shows it on the row. Rejected options: a reviewer model that judges safety (weak and injectable at 0.8B); a bot's grants as standing permissions in every case; bots that use only notes, calendar and reminders when alone. Ask keeps Q204's recommended rule: a bot alone reads its own sources and the private data its grants hold, and the private-data split governs what it may combine. Consequence: FR-CAGE-02 is amended and FR-CAGE-07 and FR-CAGE-08 are added; every mode keeps the signed log, the untrusted markers, code-written approval text, the loop guards and the user's erase and delete.
 
+**PDR-032: Hermit reads images on the phone with Tether's VisionPsy2, as an optional download, in V1.** Status: Accepted (Q239, 2026-12-16). Context: VisionPsy2-850M (Apache 2.0, the same Qwen3.5-0.8B base as BotPsy) reads documents, receipts and text in images well on a phone; images were deferred to V2. Decision: one V1 slice (SL-60). The vision model is a quarantined reader: it turns the image into untrusted text, the phone's model chooses the skills, and the cage is unchanged. It downloads only after the user agrees and loads only while reading an image. Consequences: one more V1 slice over the cap, accepted here; ASM-26 and ASM-27 are checked before it ships; screen reading and phone control stay out of scope.
+
 ## 2.18 Quality, testing, and Definition of Done
 
 Test layers:
@@ -2193,6 +2205,8 @@ Definition of Done (per slice): the behavior matches its stories' acceptance cri
 | ASM-24 | QVAC 0.23 loads BotPsy-0.8B (Qwen3.5 Gated DeltaNet layers) on the S26 Ultra's GPU | Model card says GGUF for the QVAC SDK, 2026-11-11 | Unverified |
 | ASM-25 | BotPsy-0.8B reaches at least 85% correct first actions in Spanish within the speed bar | Card recommends English; blog reports multilingual instruction following of 72 to 80 for Spanish, 2026-11-11 | Unverified |
 | ASM-23 | Google Play bans AI-planned automation through the Accessibility API for apps that are not accessibility tools | Google Play policy, `docs/research/oss-phone-use.md`, 2026-11-11 | Verified |
+| ASM-26 | VisionPsy2-850M (Q4_K_M) reads a 1024 px image on the S26 Ultra within the memory budget with BotPsy loaded, its first token in under 5 s | Tether reports 2.1 s and about 1.2 GB on a Galaxy S26+, `docs/research/visionpsy.md`, 2026-12-16 | Unverified |
+| ASM-27 | VisionPsy2 answers questions about Spanish receipts, documents and signs as well as English ones | Tether evaluates English and Chinese only, 2026-12-16 | Unverified |
 
 ### Dependencies
 
@@ -2344,6 +2358,7 @@ After W1, slices are ordered by: finish before widening; remove go-live blockers
 | SL-30 | W3 | List reminders and choose the calendar | US-REM-03, US-CAL-03 | T2 | SL-05 | Prove |
 | SL-31 | W3 | WhatsApp Business and the one-time code explanation | US-MSG-06, US-MSG-07 | T2 | SL-06 | Prove |
 | SL-32 | W3 | Activity details and a logged clear | US-ACT-03, US-ACT-04 | T2 | SL-08 | Prove |
+| SL-60 | W3 | Ask about a photo or an image, read on the phone by VisionPsy2 as untrusted text, an optional download | US-CHAT-10, ASM-26, ASM-27 | T1 | SL-02, SL-16 | Open |
 | SL-33 | W4 | The vault: create, add, view, generate | US-VAULT-01, US-VAULT-02, US-VAULT-04 | T1 | none | Prove |
 | SL-34 | W4 | Import passwords from CSV | US-VAULT-03 | T1 | SL-33 | Prove |
 | SL-35 | W4 | Fill forms in other apps from the profile | US-FORM-01, US-FORM-03 | T1 | SL-33, SL-20 | Prove |

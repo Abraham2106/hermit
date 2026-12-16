@@ -26,6 +26,10 @@ Two tracks, built at the same time. Hermit becomes a small team that works for y
 - **Routines.** Bots that work on a schedule, asked for in plain words, with guards for battery and heat, and honest about when they ran and when they'll run next.
 - **Bots that hand work to each other.** In the open, in the chat, and never as a way around the cage: a message from another bot is never your words.
 
+**Photos**
+
+- **Ask about a photo or an image.** Attach a photo, a screenshot or an image shared from another app and ask about it: a receipt, a document, a sign. Read on the phone by Tether's VisionPsy2, an optional download, and treated as someone else's words by the cage. [Why and how](docs/research/visionpsy.md).
+
 **Boost** ([its issues](https://github.com/DojoCodingLabs/hermit/milestone/1))
 
 - **Pairing.** A companion app on your own computer, paired with your phone directly over Holepunch, with a QR code and a 6-digit code. You pair it, you own it, and it never holds your keys.
