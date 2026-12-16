@@ -15,9 +15,9 @@ What works today, on more phones and in more hands.
 - **The harness.** Keep the blind score honest as the skill menu grows, and keep the first action under the 15-second bar on the phone.
 - **Open development.** Contributor docs, a public issue tracker and a steady stream of [good first issues](https://github.com/DojoCodingLabs/hermit/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
-## Next: several bots, and Boost
+## Next: several bots, photos, and Boost
 
-Two tracks, built at the same time. Hermit becomes a small team that works for you, with Hermit coordinating it, and gets a bigger shell on a computer you own.
+Built at the same time. Hermit becomes a small team that works for you, with Hermit coordinating it, learns to read photos on the phone, and gets a bigger shell on a computer you own.
 
 **Several bots** ([wave 2's issues](https://github.com/DojoCodingLabs/hermit/milestone/2))
 
